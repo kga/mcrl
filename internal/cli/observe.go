@@ -192,7 +192,7 @@ func (l *logFlags) bind(cmd *cobra.Command, f *cmdutil.Factory, tail bool) {
 	fl.StringVar(&l.service, "service", "", "service name (the service.name resource attribute)")
 	fl.StringVar(&l.namespace, "namespace", "", "service namespace (service.namespace)")
 	fl.StringArrayVar(&l.keywords, "keyword", nil, "text the body contains (repeatable; all must match)")
-	fl.StringArrayVar(&l.severities, "severity", nil, `severity, comma-separated or repeated; "warn+" means WARN and above`)
+	fl.StringArrayVar(&l.severities, "severity", nil, `severity, comma-separated or repeated: trace, debug, info, warn, error, fatal or unspecified; "warn+" means WARN and above`)
 	fl.StringVar(&l.traceID, "trace-id", "", "trace ID (32 hex characters)")
 	fl.StringArrayVar(&l.where, "where", nil, `condition on a JSON body field, e.g. "res.status>=500", "req.method=GET", "path^=/api" (repeatable)`)
 	fl.StringVar(&l.saved, "saved", "", "start from a saved log search (ID or name); flags override its conditions")
@@ -208,7 +208,7 @@ func (l *logFlags) bind(cmd *cobra.Command, f *cmdutil.Factory, tail bool) {
 	_ = cmd.RegisterFlagCompletionFunc("service", func(cmd *cobra.Command, _ []string, _ string) ([]cobra.Completion, cobra.ShellCompDirective) {
 		return completeFromList(cmd, f, "/services", "services", nil, "name", "memo"), cobra.ShellCompDirectiveNoFileComp
 	})
-	_ = cmd.RegisterFlagCompletionFunc("severity", cobra.FixedCompletions([]cobra.Completion{"trace+", "debug+", "info+", "warn+", "error+", "fatal"}, cobra.ShellCompDirectiveNoFileComp))
+	_ = cmd.RegisterFlagCompletionFunc("severity", cobra.FixedCompletions([]cobra.Completion{"trace+", "debug+", "info+", "warn+", "error+", "fatal", "unspecified"}, cobra.ShellCompDirectiveNoFileComp))
 }
 
 // body builds the POST /logs conditions (without the time range). changed

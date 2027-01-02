@@ -86,6 +86,19 @@ grep 'BODY \[\{"name":"custom.b","unit":"integer","metrics":\[\{"name":"custom.b
 ! exec mcrl metric graph-def create -f bad-graphdef.json
 grep '^2$' $WORK/exitcode
 stderr 'graph definition 1: invalid name'
+# 自動削除を無効にできるのは、ワイルドカードを含む定義だけ
+exec mcrl metric graph-def create -f keep-graphdef.json
+grep 'BODY \[\{"name":"custom.k.#","isAutoDeleteEnabled":false,' $WORK/requests.log
+exec mcrl metric graph-def create -f keep-metric-graphdef.json
+! exec mcrl metric graph-def create -f keep-plain-graphdef.json
+grep '^2$' $WORK/exitcode
+stderr 'graph definition 1 .*can be false only when a name has a wildcard'
+# API が 200 で拒否を返したら失敗にする
+! exec mcrl metric graph-def create -f rejected-graphdef.json
+grep '^5$' $WORK/exitcode
+! stdout .
+stderr '"code":"invalid"'
+stderr 'rejected 1 of 2 graph definitions: custom.rejected \(the others were applied\)'
 exec mcrl metric graph-def delete custom.b --yes
 grep 'BODY \{"name":"custom.b"\}' $WORK/requests.log
 exec mcrl metric graph-def delete --service web 'custom.b.*' --yes
@@ -166,5 +179,13 @@ unit: integer
 metrics:
   - name: custom.b.*
     isStacked: false
+-- keep-graphdef.json --
+[{"name":"custom.k.#","isAutoDeleteEnabled":false,"metrics":[{"name":"custom.k.#.a","isStacked":false}]}]
+-- keep-metric-graphdef.json --
+[{"name":"custom.k","isAutoDeleteEnabled":false,"metrics":[{"name":"custom.k.*","isStacked":false}]}]
+-- keep-plain-graphdef.json --
+[{"name":"custom.k","isAutoDeleteEnabled":false,"metrics":[{"name":"custom.k.a","isStacked":false}]}]
+-- rejected-graphdef.json --
+[{"name":"custom.rejected","metrics":[]},{"name":"custom.ok","metrics":[]}]
 -- bad-graphdef.json --
 [{"name": "b", "metrics": []}]

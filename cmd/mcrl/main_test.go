@@ -271,7 +271,14 @@ func newFakeAPI(logPath string) http.Handler {
 		case route == "POST /api/v0/hosts/exampleHst1/status", route == "POST /api/v0/hosts/exampleHst1/retire",
 			route == "PUT /api/v0/hosts/exampleHst1/role-fullnames", route == "POST /api/v0/tsdb",
 			route == "POST /api/v0/services/web/tsdb", route == "POST /api/v0/monitoring/checks/report",
-			route == "POST /api/v0/graph-defs/create", route == "DELETE /api/v0/graph-defs":
+			route == "DELETE /api/v0/graph-defs":
+			success()
+		case route == "POST /api/v0/graph-defs/create":
+			// 本物の API は一部を拒否しても 200 を返し、残りは登録する
+			if strings.Contains(string(reqBody), "custom.rejected") {
+				writeJSON(w, 200, `{"success":false,"invalidGraphNames":["custom.rejected"]}`)
+				return
+			}
 			success()
 		case route == "DELETE /api/v0/services/web/graph-defs/custom.b.*":
 			// 本物の API はグラフ名の "%2A" を "*" と解釈しない

@@ -35,6 +35,10 @@ env FAKE_EDIT_TO='widgets: [{type: markdown, title: m, markdown: hi, layout: {x:
 exec mcrl dashboard edit overview --yes
 ! grep 'BODY .*createdAt' $WORK/requests.log
 grep 'PUT /api/v0/dashboards/db000000001' $WORK/requests.log
+# クエリグラフの isStacked はそのまま送る
+exec mcrl dashboard create -f query-dashboard.yaml
+grep 'POST /api/v0/dashboards' $WORK/requests.log
+grep 'BODY .*"graph":\{"isStacked":true,"legend":"","query":"up","type":"query"\}' $WORK/requests.log
 
 # 通知チャンネル: API で作れるのは email / slack / webhook / google-chat だけ
 exec mcrl channel create --type slack --name dev --url https://hooks.slack.com/y --mention critical=@here --event alert --graph-image
@@ -94,5 +98,13 @@ exec mcrl downtime list --active --jq '.[].name'
 stdout '^always$'
 ! stdout backup
 
+-- query-dashboard.yaml --
+title: Query
+urlPath: query
+widgets:
+  - type: graph
+    title: q
+    graph: {type: query, query: up, legend: "", isStacked: true}
+    layout: {x: 0, y: 0, width: 8, height: 8}
 -- inventory.yaml --
 rack: A1

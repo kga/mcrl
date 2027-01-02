@@ -79,6 +79,14 @@ YAML file in the API's format: an array of graph definitions, or one.
 A graph definition sets how the custom metrics whose names start with its
 name ("custom.<...>", where "*" and "#" are wildcards) are drawn: the
 graph's display name, unit, and each metric's display name and stacking.
+
+Metrics of a graph definition with wildcards are deleted when nothing is
+posted to them for about 6 to 8 hours. Set "isAutoDeleteEnabled": false in
+the definition to keep them. It cannot be set to false without a wildcard.
+
+If the API rejects some of the definitions, the others are still applied and
+the command fails with exit code 5, naming the rejected ones.
+
 The API has no way to read graph definitions back, so the output is the
 API's response ({"success": true}).
 
@@ -88,6 +96,7 @@ API key permission: Read, Write
 Examples:
   mcrl metric graph-def create -f graph-defs.yaml
   echo '{"name": "custom.queue", "unit": "integer", "metrics": [{"name": "custom.queue.length"}]}' | mcrl metric graph-def create -f -
+  echo '{"name": "custom.job.#", "isAutoDeleteEnabled": false, "metrics": [{"name": "custom.job.#.time", "isStacked": false}]}' | mcrl metric graph-def create -f -
 
 Flags:
   -f, --file string   JSON or YAML file ("-" for stdin) (required)

@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -33,10 +34,19 @@ YAML file in the API's format: an array of graph definitions, or one.
 A graph definition sets how the custom metrics whose names start with its
 name ("custom.<...>", where "*" and "#" are wildcards) are drawn: the
 graph's display name, unit, and each metric's display name and stacking.
+
+Metrics of a graph definition with wildcards are deleted when nothing is
+posted to them for about 6 to 8 hours. Set "isAutoDeleteEnabled": false in
+the definition to keep them. It cannot be set to false without a wildcard.
+
+If the API rejects some of the definitions, the others are still applied and
+the command fails with exit code 5, naming the rejected ones.
+
 The API has no way to read graph definitions back, so the output is the
 API's response ({"success": true}).`, "Read, Write", "POST /api/v0/graph-defs/create"),
 		Example: `  mcrl metric graph-def create -f graph-defs.yaml
-  echo '{"name": "custom.queue", "unit": "integer", "metrics": [{"name": "custom.queue.length"}]}' | mcrl metric graph-def create -f -`,
+  echo '{"name": "custom.queue", "unit": "integer", "metrics": [{"name": "custom.queue.length"}]}' | mcrl metric graph-def create -f -
+  echo '{"name": "custom.job.#", "isAutoDeleteEnabled": false, "metrics": [{"name": "custom.job.#.time", "isStacked": false}]}' | mcrl metric graph-def create -f -`,
 		Args: cmdutil.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			raw, err := readDocument(f, file)
@@ -58,13 +68,62 @@ API's response ({"success": true}).`, "Read, Write", "POST /api/v0/graph-defs/cr
 				if !graphDefName.MatchString(name) {
 					return cmdutil.Usagef("graph definition %d: invalid name %q: it must start with \"custom.\" (letters, digits, -, _, * and # separated by dots)", i+1, name)
 				}
+				if d["isAutoDeleteEnabled"] == false && !graphDefHasWildcard(d) {
+					return cmdutil.Usagef("graph definition %d (%q): \"isAutoDeleteEnabled\" can be false only when a name has a wildcard (* or #); metrics without one are never deleted automatically", i+1, name)
+				}
 			}
-			return simpleSend(cmd, f, post("/graph-defs/create", raw))
+			return sendGraphDefs(cmd, f, raw, len(defs))
 		},
 	}
 	cmd.Flags().StringVarP(&file, "file", "f", "", `JSON or YAML file ("-" for stdin) (required)`)
 	_ = cmd.MarkFlagRequired("file")
 	return cmd
+}
+
+// graphDefHasWildcard tells if the name of a graph definition or of one of
+// its metrics has a wildcard.
+func graphDefHasWildcard(def map[string]any) bool {
+	name, _ := def["name"].(string)
+	if strings.ContainsAny(name, "*#") {
+		return true
+	}
+	metrics, _ := def["metrics"].([]any)
+	for _, m := range metrics {
+		obj, _ := m.(map[string]any)
+		if n, _ := obj["name"].(string); strings.ContainsAny(n, "*#") {
+			return true
+		}
+	}
+	return false
+}
+
+// sendGraphDefs posts count graph definitions. The API answers 200 with
+// {"success": false, "invalidGraphNames": [...]} when it rejects some of
+// them, and applies the rest, so the body decides whether it worked.
+func sendGraphDefs(cmd *cobra.Command, f *cmdutil.Factory, raw json.RawMessage, count int) error {
+	c, err := apiClient(cmd.Context(), f)
+	if err != nil {
+		return err
+	}
+	bodies, dry, err := sendAll(cmd, f, c, []request{post("/graph-defs/create", raw)})
+	if dry || err != nil {
+		return err
+	}
+	var res struct {
+		Success           *bool    `json:"success"`
+		InvalidGraphNames []string `json:"invalidGraphNames"`
+	}
+	if json.Unmarshal(bodies[0], &res) == nil && res.Success != nil && !*res.Success {
+		msg := "the API rejected the graph definitions"
+		if n := len(res.InvalidGraphNames); n > 0 {
+			msg = fmt.Sprintf("the API rejected %d of %d graph definitions: %s", n, count, strings.Join(res.InvalidGraphNames, ", "))
+			if n < count {
+				msg += " (the others were applied)"
+			}
+		}
+		return &cmdutil.ExitError{Code: ExitInvalid, Err: errors.New(msg)}
+	}
+	return printOne(f, bodies[0])
 }
 
 func newGraphDefDeleteCmd(f *cmdutil.Factory) *cobra.Command {

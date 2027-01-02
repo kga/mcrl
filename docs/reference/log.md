@@ -66,7 +66,7 @@ Flags:
       --namespace string       service namespace (service.namespace)
       --saved string           start from a saved log search (ID or name); flags override its conditions
       --service string         service name (the service.name resource attribute)
-      --severity stringArray   severity, comma-separated or repeated; "warn+" means WARN and above
+      --severity stringArray   severity, comma-separated or repeated: trace, debug, info, warn, error, fatal or unspecified; "warn+" means WARN and above
       --since string           start of the time range (at most 30 days before --until) (default "15m")
       --trace-id string        trace ID (32 hex characters)
       --until string           end of the time range (exclusive) (default "now")
@@ -101,7 +101,7 @@ Flags:
       --namespace string       service namespace (service.namespace)
       --saved string           start from a saved log search (ID or name); flags override its conditions
       --service string         service name (the service.name resource attribute)
-      --severity stringArray   severity, comma-separated or repeated; "warn+" means WARN and above
+      --severity stringArray   severity, comma-separated or repeated: trace, debug, info, warn, error, fatal or unspecified; "warn+" means WARN and above
       --since string           show logs from this time before following (default "1m")
       --trace-id string        trace ID (32 hex characters)
       --where stringArray      condition on a JSON body field, e.g. "res.status>=500", "req.method=GET", "path^=/api" (repeatable)
