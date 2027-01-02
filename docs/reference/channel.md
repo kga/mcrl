@@ -40,17 +40,18 @@ API key permission: Read, Write
 Examples:
   mcrl channel create --type slack --name ops --url https://hooks.slack.com/services/... --mention critical='<!channel>' --event alert
   mcrl channel create --type email --name oncall --email oncall@example.com --event alert --event hostRetire
+  mcrl channel create --type google-chat --name ops-chat --url 'https://chat.googleapis.com/v1/spaces/...' --event alert --graph-image
 
 Flags:
       --add-to-default-group[=true|false]   add to the default notification group (create only)
       --email stringArray                   email address (email channels, repeatable)
       --event stringArray                   events to notify (repeatable): alert, alertGroup, hostStatus, hostRegister, hostRetire, monitor
   -f, --file string                         JSON or YAML file in the API's format ("-" for stdin)
-      --graph-image[=true|false]            attach graph images (slack, webhook)
+      --graph-image[=true|false]            attach graph images (slack, webhook, google-chat)
       --mention stringArray                 Slack mention per status as status=text, e.g. "critical=<!channel>" (repeatable)
       --name string                         name
-      --type string                         email, slack or webhook (create only)
-      --url string                          Slack incoming webhook URL or webhook URL
+      --type string                         email, slack, webhook or google-chat (create only)
+      --url string                          incoming webhook URL (slack, google-chat) or webhook URL (webhook)
       --user stringArray                    organization member ID (email channels, repeatable)
 ```
 
@@ -168,11 +169,11 @@ Flags:
       --email stringArray                   email address (email channels, repeatable)
       --event stringArray                   events to notify (repeatable): alert, alertGroup, hostStatus, hostRegister, hostRetire, monitor
   -f, --file string                         JSON or YAML file with the fields to change ("-" for stdin)
-      --graph-image[=true|false]            attach graph images (slack, webhook)
+      --graph-image[=true|false]            attach graph images (slack, webhook, google-chat)
       --mention stringArray                 Slack mention per status as status=text, e.g. "critical=<!channel>" (repeatable)
       --name string                         name
       --replace[=true|false]                send the -f file as the complete object without merging
-      --type string                         email, slack or webhook (create only)
-      --url string                          Slack incoming webhook URL or webhook URL
+      --type string                         email, slack, webhook or google-chat (create only)
+      --url string                          incoming webhook URL (slack, google-chat) or webhook URL (webhook)
       --user stringArray                    organization member ID (email channels, repeatable)
 ```

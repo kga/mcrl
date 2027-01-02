@@ -36,17 +36,28 @@ exec mcrl dashboard edit overview --yes
 ! grep 'BODY .*createdAt' $WORK/requests.log
 grep 'PUT /api/v0/dashboards/db000000001' $WORK/requests.log
 
-# 通知チャンネル: API で作れるのは email / slack / webhook だけ
+# 通知チャンネル: API で作れるのは email / slack / webhook / google-chat だけ
 exec mcrl channel create --type slack --name dev --url https://hooks.slack.com/y --mention critical=@here --event alert --graph-image
 grep 'BODY \{"enabledGraphImage":true,"events":\["alert"\],"mentions":\{"critical":"@here"\},"name":"dev","type":"slack","url":"https://hooks.slack.com/y"\}' $WORK/requests.log
 ! exec mcrl channel create --type twilio --name x
-stderr 'only email, slack and webhook'
+stderr 'only email, slack, webhook and google-chat'
 ! exec mcrl channel create --type slack --name x
 stderr '--url is required'
+exec mcrl channel create --type google-chat --name chat --url 'https://chat.googleapis.com/v1/spaces/S/messages?key=K&token=T' --event alert --graph-image
+grep 'BODY \{"enabledGraphImage":true,"events":\["alert"\],"name":"chat","type":"google-chat","url":"https://chat.googleapis.com/v1/spaces/S/messages\?key=K(&|\\u0026)token=T"\}' $WORK/requests.log
+# API が省略を許さない項目は既定値を補う
+exec mcrl channel create --type google-chat --name chat2 --url https://chat.googleapis.com/y --event alert
+grep 'BODY \{"enabledGraphImage":false,"events":\["alert"\],"name":"chat2","type":"google-chat","url":"https://chat.googleapis.com/y"\}' $WORK/requests.log
+exec mcrl channel create --type slack --name dev2 --url https://hooks.slack.com/z --event alert
+grep 'BODY \{"enabledGraphImage":false,"events":\["alert"\],"mentions":\{\},"name":"dev2","type":"slack","url":"https://hooks.slack.com/z"\}' $WORK/requests.log
+! exec mcrl channel create --type google-chat --name x
+stderr '--url is required for google-chat'
+exec mcrl channel update chat-ops --event hostRetire
+grep 'BODY \{"enabledGraphImage":true,"events":\["hostRetire"\],"name":"chat-ops","type":"google-chat","url":"https://chat.googleapis.com/v1/spaces/S/messages\?key=K"\}' $WORK/requests.log
 exec mcrl channel update ops --event alert --event hostRetire
 grep 'BODY \{"enabledGraphImage":false,"events":\["alert","hostRetire"\],"mentions":\{\},"name":"ops","type":"slack","url":"https://hooks.slack.com/x"\}' $WORK/requests.log
 ! exec mcrl channel update phone --name y
-stderr 'only email, slack and webhook'
+stderr 'only email, slack, webhook and google-chat'
 
 # 通知グループ: チャンネルと監視は名前で指定できる
 exec mcrl ng create --name oncall --level critical --channel ops --monitor-only 'CPU high' --service web
