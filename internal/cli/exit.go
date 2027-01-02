@@ -57,8 +57,11 @@ func classify(err error) classified {
 	switch {
 	case errors.As(err, &ee):
 		c.exit = ee.Code
-		if ee.Code == ExitAppliedUnfiltered {
+		switch ee.Code {
+		case ExitAppliedUnfiltered:
 			c.code = "applied_unfiltered"
+		case ExitInvalid:
+			c.code = "invalid"
 		}
 	case errors.Is(err, context.Canceled):
 		c.exit, c.code = ExitInterrupted, "interrupted"
