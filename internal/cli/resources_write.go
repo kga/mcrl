@@ -25,34 +25,36 @@ var (
 
 var channelEvents = []string{"alert", "alertGroup", "hostStatus", "hostRegister", "hostRetire", "monitor"}
 
+// writableChannelTypes are the channel types the API can create and update.
+var writableChannelTypes = []string{"email", "slack", "webhook", "google-chat"}
+
 var channelCRUD = &crud{
 	editable: editable{
 		Kind:     mackerel.KindChannel,
 		ItemPath: "/channels/%s",
 		ReadOnly: []string{"id", "suspendedAt"},
 		Validate: func(m map[string]any) error {
-			switch t, _ := m["type"].(string); t {
-			case "email", "slack", "webhook":
-				return nil
-			default:
-				return fmt.Errorf("the API can create and update only email, slack and webhook channels, not %q", t)
+			t, _ := m["type"].(string)
+			if !contains(writableChannelTypes, t) {
+				return fmt.Errorf("the API can create and update only email, slack, webhook and google-chat channels, not %q", t)
 			}
+			return nil
 		},
 	},
 	CreatePath: "/channels",
 	Required:   []string{"type", "name"},
 	Bind: func(cmd *cobra.Command) {
 		fl := cmd.Flags()
-		fl.String("type", "", "email, slack or webhook (create only)")
+		fl.String("type", "", "email, slack, webhook or google-chat (create only)")
 		fl.String("name", "", "name")
 		fl.StringArray("email", nil, "email address (email channels, repeatable)")
 		fl.StringArray("user", nil, "organization member ID (email channels, repeatable)")
-		fl.String("url", "", "Slack incoming webhook URL or webhook URL")
+		fl.String("url", "", "incoming webhook URL (slack, google-chat) or webhook URL (webhook)")
 		fl.StringArray("mention", nil, `Slack mention per status as status=text, e.g. "critical=<!channel>" (repeatable)`)
-		fl.Bool("graph-image", false, "attach graph images (slack, webhook)")
+		fl.Bool("graph-image", false, "attach graph images (slack, webhook, google-chat)")
 		fl.StringArray("event", nil, "events to notify (repeatable): "+strings.Join(channelEvents, ", "))
 		fl.Bool("add-to-default-group", false, "add to the default notification group (create only)")
-		_ = cmd.RegisterFlagCompletionFunc("type", cobra.FixedCompletions([]string{"email", "slack", "webhook"}, cobra.ShellCompDirectiveNoFileComp))
+		_ = cmd.RegisterFlagCompletionFunc("type", cobra.FixedCompletions(writableChannelTypes, cobra.ShellCompDirectiveNoFileComp))
 		_ = cmd.RegisterFlagCompletionFunc("event", cobra.FixedCompletions(channelEvents, cobra.ShellCompDirectiveNoFileComp))
 	},
 	Apply: func(_ context.Context, cmd *cobra.Command, _ *mackerel.Client, body map[string]any) error {
@@ -92,9 +94,22 @@ var channelCRUD = &crud{
 			delete(body, "addToDefaultNotificationGroup") // 更新時は指定できない
 		} else {
 			setBool(cmd, body, "add-to-default-group", "addToDefaultNotificationGroup")
+			// The API rejects slack and google-chat channels without these fields.
+			defaults := map[string]any{}
+			switch body["type"] {
+			case "slack":
+				defaults["enabledGraphImage"], defaults["mentions"] = false, map[string]any{}
+			case "google-chat":
+				defaults["enabledGraphImage"] = false
+			}
+			for k, v := range defaults {
+				if _, ok := body[k]; !ok {
+					body[k] = v
+				}
+			}
 		}
 		if t, _ := body["type"].(string); t != "" {
-			if (t == "slack" || t == "webhook") && body["url"] == nil {
+			if t != "email" && contains(writableChannelTypes, t) && body["url"] == nil {
 				return cmdutil.Usagef("--url is required for %s channels", t)
 			}
 		}
@@ -104,7 +119,8 @@ var channelCRUD = &crud{
 
 func init() {
 	channelCRUD.Examples.Create = `  mcrl channel create --type slack --name ops --url https://hooks.slack.com/services/... --mention critical='<!channel>' --event alert
-  mcrl channel create --type email --name oncall --email oncall@example.com --event alert --event hostRetire`
+  mcrl channel create --type email --name oncall --email oncall@example.com --event alert --event hostRetire
+  mcrl channel create --type google-chat --name ops-chat --url 'https://chat.googleapis.com/v1/spaces/...' --event alert --graph-image`
 	channelCRUD.Examples.Update = `  mcrl channel update ops --event alert --event alertGroup
   mcrl channel update ops --graph-image`
 	channelCRUD.Examples.Delete = "  mcrl channel delete ops\n  mcrl channel delete 2wvKpqFzgD9 --yes"

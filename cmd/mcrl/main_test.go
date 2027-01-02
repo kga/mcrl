@@ -300,11 +300,13 @@ func newFakeAPI(logPath string) http.Handler {
 		case route == "GET /api/v0/downtimes":
 			writeJSON(w, 200, `{"downtimes":[{"id":"dt000000001","name":"backup","start":1762390800,"duration":60,"serviceScopes":["web"]},{"id":"dt000000002","name":"always","start":1762390800,"duration":10080,"recurrence":{"type":"daily","interval":1}}]}`)
 		case route == "GET /api/v0/channels":
-			writeJSON(w, 200, `{"channels":[{"id":"ch000000001","name":"ops","type":"slack","url":"https://hooks.slack.com/x","mentions":{},"enabledGraphImage":false,"events":["alert"],"suspendedAt":null},{"id":"ch000000002","name":"phone","type":"twilio","suspendedAt":null}]}`)
+			writeJSON(w, 200, `{"channels":[{"id":"ch000000001","name":"ops","type":"slack","url":"https://hooks.slack.com/x","mentions":{},"enabledGraphImage":false,"events":["alert"],"suspendedAt":null},{"id":"ch000000002","name":"phone","type":"twilio","suspendedAt":null},{"id":"ch000000003","name":"chat-ops","type":"google-chat","url":"https://chat.googleapis.com/v1/spaces/S/messages?key=K","enabledGraphImage":true,"events":["alert"],"suspendedAt":null}]}`)
 		case route == "POST /api/v0/channels", route == "POST /api/v0/notification-groups", route == "POST /api/v0/alert-group-settings", route == "POST /api/v0/dashboards":
 			echo("new00000001")
 		case route == "PUT /api/v0/channels/ch000000001":
 			echo("ch000000001")
+		case route == "PUT /api/v0/channels/ch000000003":
+			echo("ch000000003")
 		case route == "GET /api/v0/dashboards":
 			writeJSON(w, 200, `{"dashboards":[{"id":"db000000001","title":"Overview","urlPath":"overview","memo":"","widgets":[],"createdAt":1,"updatedAt":2}]}`)
 		case route == "GET /api/v0/dashboards/db000000001":

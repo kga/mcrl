@@ -20,6 +20,7 @@ func TestRedactBody(t *testing.T) {
 		{"case-insensitive", `{"Password":"p","APIKey":"k"}`, `{"APIKey":"***","Password":"***"}`},
 		{"null and empty are kept", `{"secretKey":null,"token":"","headers":[],"requestBody":""}`, `{"secretKey":null,"token":"","headers":[],"requestBody":""}`},
 		{"channel URL", `{"channels":[{"type":"slack","url":"https://hooks.slack.com/services/T0/B0/xyz"}]}`, `{"channels":[{"type":"slack","url":"https://hooks.slack.com/***"}]}`},
+		{"Google Chat URL", `{"type":"google-chat","url":"https://chat.googleapis.com/v1/spaces/S/messages?key=K&token=T"}`, `{"type":"google-chat","url":"https://chat.googleapis.com/***"}`},
 		{"URL with only a host is kept", `{"url":"https://example.com/"}`, `{"url":"https://example.com/"}`},
 		{"URL with credentials", `{"url":"https://u:p@example.com"}`, `{"url":"https://example.com/***"}`},
 		{"external monitor", `{"type":"external","url":"https://example.com/health?token=t","headers":[{"name":"Authorization","value":"Bearer t"}],"requestBody":"pw=t"}`, `{"headers":"***","requestBody":"***","type":"external","url":"https://example.com/***"}`},
