@@ -1,5 +1,26 @@
 # Changelog
 
+## [v0.5.0](https://github.com/kga/mcrl/compare/v0.4.1...v0.5.0) - 2027-01-02
+
+### New features
+- Support Google Chat notification channels by @kga in https://github.com/kga/mcrl/pull/76
+### Dependencies
+- Bump Songmu/tagpr from 1.21.4 to 1.22.0 by @dependabot[bot] in https://github.com/kga/mcrl/pull/61
+- Bump docker/login-action from 4.7.0 to 4.8.0 by @dependabot[bot] in https://github.com/kga/mcrl/pull/62
+- Bump golang.org/x/term from 0.47.0 to 0.48.0 by @dependabot[bot] in https://github.com/kga/mcrl/pull/64
+- Bump actions/create-github-app-token from 3.3.0 to 3.4.0 by @dependabot[bot] in https://github.com/kga/mcrl/pull/65
+- Bump actions/setup-go from 7.0.0 to 7.1.0 by @dependabot[bot] in https://github.com/kga/mcrl/pull/66
+- Bump github.com/modelcontextprotocol/go-sdk from 1.8.0 to 1.9.0 by @dependabot[bot] in https://github.com/kga/mcrl/pull/67
+- Bump github.com/modelcontextprotocol/go-sdk from 1.9.0 to 1.9.1 by @dependabot[bot] in https://github.com/kga/mcrl/pull/70
+- Bump github.com/google/jsonschema-go from 0.4.3 to 0.4.4 by @dependabot[bot] in https://github.com/kga/mcrl/pull/69
+- Bump github.com/zalando/go-keyring from 0.2.8 to 0.2.9 by @dependabot[bot] in https://github.com/kga/mcrl/pull/71
+- Bump github.com/itchyny/gojq from 0.12.20 to 0.12.21 by @dependabot[bot] in https://github.com/kga/mcrl/pull/72
+- Bump golang.org/x/term from 0.48.0 to 0.49.0 by @dependabot[bot] in https://github.com/kga/mcrl/pull/68
+- Bump actions/create-github-app-token from 3.4.0 to 3.5.0 by @dependabot[bot] in https://github.com/kga/mcrl/pull/74
+- Bump Songmu/tagpr from 1.22.0 to 1.22.1 by @dependabot[bot] in https://github.com/kga/mcrl/pull/73
+### Other changes
+- Report rejected graph definitions and document isAutoDeleteEnabled by @kga in https://github.com/kga/mcrl/pull/77
+
 ## [v0.4.1](https://github.com/kga/mcrl/compare/v0.4.0...v0.4.1) - 2026-11-08
 
 ### Dependencies
